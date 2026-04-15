@@ -51,16 +51,25 @@ namespace Dao
             return lista;
         }
 
-        public bool AltaGenerosXPelicula(int id, List<Genero>generos)
+        public bool AltaGenerosXPelicula(int id, List<Genero> generos)
         {
-            consulta = "INSERT INTO generosxpeliculas(id_pelicula, id_genero) VALUES ("+id +","+ generos[0].getId() +")";
+            consulta = "INSERT INTO generosxpeliculas(id_pelicula, id_genero) VALUES (@id, @genero)";//+id +","+ generos[0].getId() +")";
 
-            for(int i=1; i<generos.Count; i++)
+            foreach (Genero genero in generos)
             {
-                consulta += ",("+id+", "+generos[i].getId()+")";
+                List<SqlParameter> parametros = new List<SqlParameter>()
+                {
+                    new SqlParameter("@id", id),
+                    new SqlParameter("@genero", genero.getId())
+                };
+
+                if (!acceso.ejecutarSinDevolucion(consulta, parametros))
+                {
+                    return false;
+                }
             }
-            Console.WriteLine("CONSULTA = " + consulta);
-            return acceso.ejecutarSinDevolucion(consulta);
+
+            return true;
         }
 
         public bool Alta(string descripcion)
@@ -76,10 +85,8 @@ namespace Dao
         public bool Baja(int id)
         {
             consulta = "UPDATE generos SET estado_gen = 0 WHERE id_gen = @id";
-            List<SqlParameter> parametros = new List<SqlParameter>
-            {
-                new SqlParameter("@id", id),
-            };
+            SqlParameter parametros = new SqlParameter("@id", id);
+
             return acceso.ejecutarSinDevolucion(consulta, parametros);
         }
 

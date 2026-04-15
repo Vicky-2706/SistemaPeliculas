@@ -38,6 +38,40 @@ namespace Dao
             return reader;
         }
 
+        public bool ejecutarSinDevolucion(string query, SqlParameter parametro = null)
+        {
+            try
+            {
+                if (conexion.State == System.Data.ConnectionState.Closed) //CHEQUEa QUE LA CONEXION ESTE ABIERTA SI NO ES ASI, SE ABRE
+                {
+                    conexion.Open();
+                }
+
+                using (SqlCommand comando = new SqlCommand(query, conexion))
+                {
+                    if (parametro != null)
+                    {
+                        comando.Parameters.Add(parametro);
+                    }
+
+                    comando.ExecuteNonQuery();
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("ERROR: " + ex.Message);
+                return false;
+            }
+            finally
+            {
+                if (conexion.State == System.Data.ConnectionState.Open)
+                {
+                    conexion.Close();
+                }
+            }
+        }
+
         public bool ejecutarSinDevolucion(string query, List<SqlParameter> parametros = null)
         {
             try
@@ -61,9 +95,7 @@ namespace Dao
             }
             catch(Exception ex)
             {
-                Console.WriteLine("ERROR");
-                ex.Message.ToString();
-                ex.Data.ToString();
+                Console.WriteLine("ERROR: " + ex.Message);
                 return false;
             }
 
