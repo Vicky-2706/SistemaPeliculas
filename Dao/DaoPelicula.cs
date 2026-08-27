@@ -30,8 +30,9 @@ namespace Dao
 
         public bool Baja(string id)
         {
-            consulta = "UPDATE peliculas SET estado_pel=0 WHERE id_pel="+id;
-            return acceso.ejecutarSinDevolucion(consulta);
+            SqlParameter parametro = new SqlParameter("@id", id);
+            consulta = "UPDATE peliculas SET estado_pel=0 WHERE id_pel=@id";
+            return acceso.ejecutarSinDevolucion(consulta, parametro);
         }
 
         public List<Pelicula> ObtenerPeliculas()
